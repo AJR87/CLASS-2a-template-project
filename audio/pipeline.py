@@ -1,3 +1,4 @@
+import scipy.signal
 import librosa
 import numpy as np
 import math
@@ -16,12 +17,21 @@ class AudioPipeline:
     def __init__(self, file_path: str, sample_rate: int = 22050) -> None:
         self.file_path = file_path
         self.sample_rate = sample_rate
-        self.window_size = 1024
+        self.window_size = 2048
         self.hopSize = 256
         self.position = 0
-        self.prevMag = np.zeros(513)
+        self.prevMag = np.zeros((self.window_size // 2) + 1)
         self.lastTime = time.perf_counter()
         self.musicPosition = 0
+        
+        
+        self.bassMax = 250
+        self.midMax = 2000
+        self.binWidth = (self.sample_rate / self.window_size)
+        self.bassEnd = int(self.bassMax / self.binWidth)
+        self.midEnd = int(self.midMax / self.binWidth)
+
+
 
     def load(self) -> np.ndarray:
             signal, _ = librosa.load(self.file_path, sr=self.sample_rate)
@@ -85,9 +95,9 @@ class AudioPipeline:
             self.prevMag = currentMag     
             
             # setting features to the correct bins in the spectrum
-            bassBins = spectrum[1 : 5]
-            midBins = spectrum[6 : 95]  
-            trebleBins = spectrum[95 : 513]
+            bassBins = spectrum[1 : self.bassEnd]
+            midBins = spectrum[self.bassEnd : self.midEnd]  
+            trebleBins = spectrum[self.midEnd :]
 
             # usingh built in librosa centroid function so that we can calculate the centroid we use np.mean because it gives 3 numbers and we only want to log 1 in our dictionary
             cent = np.mean(librosa.feature.spectral_centroid(y=windowChunk, sr = self.sample_rate))
