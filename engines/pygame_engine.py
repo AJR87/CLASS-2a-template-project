@@ -1,10 +1,8 @@
 import pygame
-from audio.pipeline import AudioPipeline
 from engines.base_engine import BACKGROUND_COLOR, BaseEngine
 import time 
 import math
 
-deltatimeActive = True
 
 
 
@@ -35,11 +33,6 @@ class PygameEngine(BaseEngine):
 
         # works out the track length
         self.tracklenSeconds = pygame.mixer.Sound(self.audioFile).get_length()
-        # calculates how much the green bar should move based on the DISPLAY window size and the total track length in seconds
-        self.pixelsPerSecond = self.width / self.tracklenSeconds
-        # for calculating the width of the rectangle for amplitude
-        self.rectwidth = 0
-        self.smoothing = 10
 
         # bar width and slot size are set here so that the bars are centered based on the window width and they arent hard coded
         
@@ -109,7 +102,6 @@ class PygameEngine(BaseEngine):
         pygame.mixer.music.load(self.audioFile)
         
         pygame.display.set_caption(self.title)
-        print("setup done")
 
     # this is where im binding the arrow keys to the. background color using the pygame syntax that i found in the documentation
     
@@ -187,19 +179,7 @@ class PygameEngine(BaseEngine):
             self.frameTotal = 0
             self.deltaTotal = 0
         self.frameTotal +=1
-        # this line of code is what progresses the length of the green line by adding the step size ontop of the value of width size
-       
-        # if deltatimeActive == False:
-        #     self.widthUpdate += self.stepSize
-        # else:
-        #     self.widthUpdate += self.pixelsPerSecond * delta_time
-        
-        # this is the line that takes amplitude from and sets rectWidth to 1000 times that value because otherwise you wouldnt be able to see the value changing because the number is too small
-        self.rectwidth = int(self.data["amplitude"] * 1000)
 
-        # this is the smoothing that is used to make the red bar that represents amlitude for the frame move more fluidly.
-        # instead of just jumping to the current value of the window. it does this with rectwidth
-        self.smoothing = (self.smoothing + ((self.rectwidth - self.smoothing) * (1 - math.exp(-6 * delta_time))))
         
 
     def render(self) -> None:
@@ -246,7 +226,7 @@ class PygameEngine(BaseEngine):
         # it starts at 0 instead of 30 because its cooded to get right to the end of the window at the same point the window tops genorating frames
         pygame.draw.rect(self.screen, self.colorframe, pygame.Rect(0,70,self.widthUpdate,30))
         pygame.display.flip()
-        # time.sleep(0.03)
+
         
 
     def teardown(self) -> None:

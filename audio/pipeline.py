@@ -1,8 +1,6 @@
 import scipy.signal
 import librosa
 import numpy as np
-import math
-import time
 import pygame 
 class AudioPipeline:
  
@@ -17,11 +15,9 @@ class AudioPipeline:
     def __init__(self, file_path: str, sample_rate: int = 22050) -> None:
         self.file_path = file_path
         self.sample_rate = sample_rate
-        self.window_size = 2048
-        self.hopSize = 256
+        self.window_size = 1024
         self.position = 0
         self.prevMag = np.zeros((self.window_size // 2) + 1)
-        self.lastTime = time.perf_counter()
         self.musicPosition = 0
         
         
@@ -45,23 +41,8 @@ class AudioPipeline:
         windowRoot = np.sqrt(windowMean)
         return windowRoot
         
-    #    signalsamplelist = []
-    #    addsample = 0
-    #    for i in signalsample:
-    #        iSquared = i*i
-    #        signalsamplelist.append(iSquared)
-    #    for i in signalsamplelist:
-    #        addsample += i
-    #    dividedsample = addsample / len(signalsample)
-    #    return (math.sqrt(dividedsample))
-    
     
     def get_features(self) -> dict:
-
-            currentTime = time.perf_counter()
-            deltaTime = min(currentTime - self.lastTime, 1)
-            self.lastTime = currentTime
-
             
             self.musicPosition = max(0, pygame.mixer.music.get_pos() / 1000 )
             self.position = (self.sample_rate * self.musicPosition)  % len(self.signal)
@@ -76,7 +57,7 @@ class AudioPipeline:
                 return {"amplitude": 0, "bass": 0, "mid": 0, "treble": 0, "cent": 0, "onset": 0}
             # creates the bins using hanning so that they dont have sharp edges and slowly rise and lower to and from 0
             spectrum = np.fft.rfft(windowChunk * np.hanning(len(windowChunk)))
-            spectrum_frequency = np.fft.fftfreq(len(windowChunk), self.sample_rate)
+            
             
             # this is how we calculate the onset. onset is the difference between the previous window and the current one
             # i set the previous window to start with an empty array of 0s that is 513 long so that python can run my code without it being ambigous
